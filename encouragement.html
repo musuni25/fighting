@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>加油鼓劲弹窗雨</title>
+    <style>
+        /* 弹窗样式 */
+        .popup {
+            position: fixed;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-family: "微软雅黑", sans-serif;
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            z-index: 9999;
+            text-align: center;
+            animation: fadeInOut 2.5s ease-in-out forwards;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            max-width: 220px;
+        }
+        /* 弹窗淡入淡出动画 */
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: scale(0.8); }
+            15% { opacity: 1; transform: scale(1); }
+            85% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(0.8); }
+        }
+        /* 背景样式 */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f5f5f5;
+            height: 100vh;
+        }
+        /* 启动按钮 */
+        .start-btn {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            background-color: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(255,107,107,0.3);
+            transition: all 0.3s ease;
+        }
+        .start-btn:hover {
+            background-color: #ff4949;
+            transform: translate(-50%, -50%) scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <!-- 启动按钮 -->
+    <button class="start-btn" onclick="startPopups()">点击开始加油弹窗雨</button>
+
+    <script>
+        // 200条加油鼓劲文案（和Python版一致，英文引号+英文逗号）
+        const encouragements = [
+            "别怕路长，只怕心老",
+            "全力以赴，终有回响",
+            "道阻且长，行则将至",
+            "行而不辍，未来可期",
+            "心中有光，素履以往",
+            "步履不停，终会抵达",
+            "厚积薄发，静待花开",
+            "勇往直前，无所畏惧",
+            "咬牙坚持，顶峰相见",
+            "乘风破浪，势不可挡",
+            "脚踏实地，终成大器",
+            "迎难而上，方显本色",
+            "时光不负，努力的你",
+            "蓄力前行，未来光明",
+            "坚定信念，砥砺前行",
+            "不畏艰难，勇毅前行",
+            "每步成长，都藏力量",
+            "心向远方，不负韶华",
+            "全力以赴，不留遗憾",
+            "星光不问，赶路之人",
+            "点滴积累，终成江河",
+            "不畏险阻，奋勇向前",
+            "心有目标，风雨兼程",
+            "坚持到底，终会成功",
+            "迎难而上，绽放精彩",
+            "时光不语，静待花开",
+            "蓄力待发，一战成名",
+            "每分努力，都有意义",
+            "心有理想，勇往直前",
+            "脚踏实地，仰望星空",
+            "不畏风霜，向阳而生",
+            "全力以赴，终将光芒",
+            "勇往直前，未来可期",
+            "咬牙坚持，终有回甘",
+            "乘风破浪，不负时光",
+            "坚定方向，稳步前行",
+            "时光不负，追梦的你",
+            "蓄力绽放，惊艳时光",
+            "勇攀高峰，不负热爱",
+            "每步坚持，都算成长",
+            "心向阳光，无畏艰难",
+            "全力以赴，未来璀璨",
+            "勇往直前，无所畏惧",
+            "脚踏实地，终会闪耀",
+            "迎难而上，终抵彼岸",
+            "时光不负，奋斗的你",
+            "蓄力前行，不负期待",
+            "坚定信念，终会绽放",
+            "不畏艰难，终会抵达",
+            "每分付出，都有回报",
+            "心有远方，步履不停",
+            "全力以赴，不负韶华",
+            "勇往直前，未来光明",
+            "脚踏实地，终成所愿",
+            "迎难而上，终获成功",
+            "时光不负，坚持的你",
+            "蓄力待发，不负韶华",
+            "不畏险阻，勇毅前行",
+            "每步成长，都有力量",
+            "心向理想，奋勇向前",
+            "全力以赴，终将成功",
+            "勇往直前，不负时光",
+            "脚踏实地，终会成功",
+            "迎难而上，绽放光芒",
+            "时光不负，努力之人",
+            "蓄力前行，未来可期",
+            "坚定信念，砥砺前行",
+            "不畏艰难，奋勇向前",
+            "每分坚持，都有价值",
+            "心有光芒，何惧路长",
+            "全力以赴，不留遗憾",
+            "勇往直前，终会抵达",
+            "脚踏实地，终成大器",
+            "迎难而上，方显担当",
+            "时光不负，追梦之人",
+            "蓄力待发，绽放精彩",
+            "不畏险阻，勇攀高峰",
+            "每步付出，都有回响",
+            "心向阳光，无畏风霜",
+            "全力以赴，未来可期",
+            "勇往直前，无所畏惧",
+            "脚踏实地，终会闪耀",
+            "迎难而上，终会成功",
+            "时光不负，奋斗之人",
+            "蓄力前行，不负韶华",
+            "坚定信念，终会成功",
+            "不畏艰难，终抵彼岸",
+            "每分努力，都有意义",
+            "心有远方，不负时光",
+            "全力以赴，终将绽放",
+            "勇往直前，未来光明",
+            "脚踏实地，终成所愿",
+            "迎难而上，终获胜利",
+            "时光不负，坚持之人",
+            "蓄力待发，一战成名",
+            "不畏险阻，奋勇向前",
+            "每步成长，都藏惊喜",
+            "心向理想，勇往直前",
+            "全力以赴，不负期待",
+            "勇往直前，不负韶华",
+            "脚踏实地，终会成功",
+            "迎难而上，绽放精彩",
+            "时光不负，努力的你",
+            "蓄力前行，未来光明",
+            "坚定信念，终会抵达",
+            "不畏艰难，勇毅前行",
+            "每分付出，都有回报",
+            "心有光芒，无畏路长",
+            "全力以赴，不留遗憾",
+            "勇往直前，终抵彼岸",
+            "脚踏实地，终成大器",
+            "迎难而上，方显本色",
+            "时光不负，追梦的你",
+            "蓄力待发，绽放光芒",
+            "不畏险阻，勇攀高峰",
+            "每步坚持，都算成长",
+            "心向阳光，无畏艰难",
+            "全力以赴，未来璀璨",
+            "勇往直前，无所畏惧",
+            "脚踏实地，终会闪耀",
+            "迎难而上，终会成功",
+            "时光不负，奋斗的你",
+            "蓄力前行，不负期待",
+            "坚定信念，终会绽放",
+            "不畏艰难，终会抵达",
+            "每分努力，都有价值",
+            "心有远方，步履不停",
+            "全力以赴，不负韶华",
+            "勇往直前，未来光明",
+            "脚踏实地，终成所愿",
+            "迎难而上，终获成功",
+            "时光不负，坚持的你",
+            "蓄力待发，不负时光",
+            "不畏险阻，勇毅前行",
+            "每步成长，都有力量",
+            "心向理想，奋勇向前",
+            "全力以赴，终将成功",
+            "勇往直前，不负韶华",
+            "脚踏实地，终会成功",
+            "迎难而上，绽放光芒",
+            "时光不负，努力之人",
+            "蓄力前行，未来可期",
+            "坚定信念，砥砺前行",
+            "不畏艰难，奋勇向前",
+            "每分坚持，都有意义",
+            "心有光芒，何惧路长",
+            "全力以赴，不留遗憾",
+            "勇往直前，终会抵达",
+            "脚踏实地，终成大器",
+            "迎难而上，方显担当",
+            "时光不负，追梦之人",
+            "蓄力待发，绽放精彩",
+            "不畏险阻，勇攀高峰",
+            "每步付出，都有回响",
+            "心向阳光，无畏风霜",
+            "全力以赴，未来可期",
+            "勇往直前，无所畏惧",
+            "脚踏实地，终会闪耀",
+            "迎难而上，终会成功",
+            "时光不负，奋斗之人",
+            "蓄力前行，不负韶华",
+            "坚定信念，终会成功",
+            "不畏艰难，终抵彼岸",
+            "每分努力，都有意义",
+            "心有远方，不负时光",
+            "全力以赴，终将绽放",
+            "勇往直前，未来光明",
+            "脚踏实地，终成所愿",
+            "迎难而上，终获胜利",
+            "时光不负，坚持之人",
+            "蓄力待发，一战成名",
+            "不畏险阻，奋勇向前",
+            "每步成长，都藏惊喜",
+            "心向理想，勇往直前",
+            "全力以赴，不负期待",
+            "勇往直前，不负韶华",
+            "脚踏实地，终会成功",
+            "迎难而上，绽放精彩",
+            "时光不负，努力的你",
+            "蓄力前行，未来光明",
+            "坚定信念，终会抵达",
+            "不畏艰难，勇毅前行",
+            "每分付出，都有回报",
+            "心有光芒，无畏路长",
+            "全力以赴，不留遗憾",
+            "勇往直前，终抵彼岸",
+            "脚踏实地，终成大器",
+            "迎难而上，方显本色",
+            "时光不负，追梦的你",
+            "蓄力待发，绽放光芒",
+            "不畏险阻，勇攀高峰",
+            "每步坚持，都算成长",
+            "心向阳光，无畏艰难",
+            "全力以赴，未来璀璨",
+            "勇往直前，无所畏惧",
+            "脚踏实地，终会闪耀",
+            "迎难而上，终会成功",
+            "时光不负，奋斗的你",
+            "蓄力前行，不负期待",
+            "坚定信念，终会绽放",
+            "不畏艰难，终会抵达",
+            "每分努力，都有价值",
+            "心有远方，步履不停",
+            "全力以赴，不负韶华",
+            "勇往直前，未来光明",
+            "脚踏实地，终成所愿",
+            "迎难而上，终获成功",
+            "时光不负，坚持的你",
+            "蓄力待发，不负时光",
+            "不畏险阻，勇毅前行",
+            "每步成长，都有力量",
+            "心向理想，奋勇向前",
+            "全力以赴，终将成功"
+        ];
+
+        // 背景色列表（柔和配色，适配手机屏幕）
+        const bgColors = [
+            'lightblue', 'lightgreen', 'lightpink', 'lavender', 'lightyellow',
+            'plum', 'coral', 'bisque', 'lavenderblush', 'oldlace', 'mintcream',
+            'honeydew', 'peachpuff', 'wheat', 'thistle', 'seashell', 'antiquewhite'
+        ];
+
+        // 开始弹出弹窗
+        function startPopups() {
+            // 隐藏启动按钮
+            document.querySelector('.start-btn').style.display = 'none';
+            
+            const total = 200; // 弹窗总数
+            const interval = 50; // 每个弹窗间隔50毫秒（快速不卡顿）
+
+            // 循环创建弹窗
+            for (let i = 0; i < total; i++) {
+                setTimeout(() => {
+                    createPopup();
+                }, i * interval);
+            }
+
+            // 3秒后显示"结束"提示（可选）
+            setTimeout(() => {
+                alert("加油弹窗雨结束！愿你一往无前，事事顺遂～");
+                document.querySelector('.start-btn').style.display = 'block'; // 恢复按钮，可再次点击
+            }, total * interval + 2500);
+        }
+
+        // 创建单个弹窗
+        function createPopup() {
+            const popup = document.createElement('div');
+            popup.className = 'popup';
+
+            // 随机选择文案和背景色
+            const text = encouragements[Math.floor(Math.random() * encouragements.length)];
+            const bgColor = bgColors[Math.floor(Math.random() * bgColors.length)];
+
+            popup.textContent = text;
+            popup.style.backgroundColor = bgColor;
+
+            // 随机位置（确保弹窗在手机屏幕内）
+            const screenWidth = window.innerWidth;
+            const screenHeight = window.innerHeight;
+            const popupWidth = popup.offsetWidth || 220;
+            const popupHeight = popup.offsetHeight || 80;
+
+            const x = Math.floor(Math.random() * (screenWidth - popupWidth));
+            const y = Math.floor(Math.random() * (screenHeight - popupHeight));
+
+            popup.style.left = `${x}px`;
+            popup.style.top = `${y}px`;
+
+            // 添加到页面
+            document.body.appendChild(popup);
+
+            // 2.5秒后移除弹窗（避免内存占用）
+            setTimeout(() => {
+                popup.remove();
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
